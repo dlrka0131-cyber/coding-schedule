@@ -1175,7 +1175,7 @@ function loadData() {
   }
 }
 
-/* ☁️ 구글 스프레드시트에 데이터 저장 (JSONP 방식 적용) */
+/* ☁️ 구글 스프레드시트에 데이터 저장 (표준 POST 방식) */
 async function saveToSheet() {
   if (APPS_SCRIPT_URL === "YOUR_APPS_SCRIPT_WEB_APP_URL") {
     await showAlert("먼저 Google Apps Script 웹 앱 URL을 코드에 설정해주세요.", "❌ 설정 오류");
@@ -1195,12 +1195,12 @@ async function saveToSheet() {
   };
 
   try {
-    const jsonString = encodeURIComponent(JSON.stringify(backupData));
-    const scriptTag = document.createElement('script');
-    scriptTag.src = `${APPS_SCRIPT_URL}?action=save&data=${jsonString}`;
-    document.body.appendChild(scriptTag);
-    setTimeout(() => scriptTag.remove(), 1000);
-
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(backupData)
+    });
     await showAlert("구글 스프레드시트에 백업 데이터가 성공적으로 저장되었습니다!", "✅ 저장 완료");
   } catch (err) {
     console.error(err);
@@ -1208,49 +1208,44 @@ async function saveToSheet() {
   }
 }
 
-/* ☁️ 구글 스프레드시트에서 데이터 불러오기 (JSONP 방식 적용) */
-function loadFromSheet() {
+/* ☁️ 구글 스프레드시트에서 데이터 불러오기 (표준 fetch 방식) */
+async function loadFromSheet() {
   if (APPS_SCRIPT_URL === "YOUR_APPS_SCRIPT_WEB_APP_URL") {
-    showAlert("먼저 Google Apps Script 웹 앱 URL을 코드에 설정해주세요.", "❌ 설정 오류");
+    await showAlert("먼저 Google Apps Script 웹 앱 URL을 코드에 설정해주세요.", "❌ 설정 오류");
     return;
   }
 
-  window.processSheetData = function(imported) {
-    try {
-      if (imported.scheduleData) scheduleData = imported.scheduleData;
-      if (imported.storageBlocksHTML !== undefined) {
-        storageBlocksHTML = imported.storageBlocksHTML;
-        document.getElementById('storageBox').innerHTML = storageBlocksHTML;
-      }
-      if (imported.logAreaHTML !== undefined) {
-        document.getElementById("logArea").innerHTML = imported.logAreaHTML;
-      }
-      if (imported.memo !== undefined) {
-        document.getElementById('memoPad').value = imported.memo;
-      }
-      if (imported.colorIndex !== undefined) {
-        selectedColorIndex = imported.colorIndex;
-        renderColorPicker();
-      }
-      if (imported.currentMonth !== undefined && months.includes(imported.currentMonth)) {
-        currentMonth = imported.currentMonth;
-      }
-
-      saveData();
-      renderTabs();
-      renderCalendar();
-      showAlert("구글 스프레드시트에서 데이터를 성공적으로 불러왔습니다!", "✅ 불러오기 완료");
-    } catch (err) {
-      console.error(err);
-      showAlert("데이터를 적용하는 중 오류가 발생했습니다.", "❌ 오류");
+  try {
+    const response = await fetch(APPS_SCRIPT_URL);
+    const imported = await response.json();
+    
+    if (imported.scheduleData) scheduleData = imported.scheduleData;
+    if (imported.storageBlocksHTML !== undefined) {
+      storageBlocksHTML = imported.storageBlocksHTML;
+      document.getElementById('storageBox').innerHTML = storageBlocksHTML;
     }
-  };
+    if (imported.logAreaHTML !== undefined) {
+      document.getElementById("logArea").innerHTML = imported.logAreaHTML;
+    }
+    if (imported.memo !== undefined) {
+      document.getElementById('memoPad').value = imported.memo;
+    }
+    if (imported.colorIndex !== undefined) {
+      selectedColorIndex = imported.colorIndex;
+      renderColorPicker();
+    }
+    if (imported.currentMonth !== undefined && months.includes(imported.currentMonth)) {
+      currentMonth = imported.currentMonth;
+    }
 
-  const scriptTag = document.createElement('script');
-  scriptTag.src = `${APPS_SCRIPT_URL}?callback=processSheetData&_=${Date.now()}`;
-  scriptTag.onerror = () => showAlert("데이터를 불러오는 중 오류가 발생했습니다.", "❌ 오류");
-  document.body.appendChild(scriptTag);
-  setTimeout(() => scriptTag.remove(), 1000);
+    saveData();
+    renderTabs();
+    renderCalendar();
+    await showAlert("구글 스프레드시트에서 데이터를 성공적으로 불러왔습니다!", "✅ 불러오기 완료");
+  } catch (err) {
+    console.error(err);
+    await showAlert("데이터를 불러오는 중 오류가 발생했습니다.", "❌ 오류");
+  }
 }
 
 /* 💾 공유용 파일 다운로드 */
