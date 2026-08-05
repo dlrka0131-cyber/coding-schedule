@@ -43,6 +43,22 @@
     -moz-appearance: textfield;
   }
   
+  /* 모바일용 햄버거 토글 버튼 (PC에서는 숨김) */
+  .mobile-toggle-btn {
+    display: none;
+    padding: 6px 10px;
+    background-color: #334155;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    align-items: center;
+    gap: 4px;
+    font-family: inherit;
+  }
+
   /* 1단: 좌측 사이드바 */
   .sidebar {
     width: 320px;
@@ -52,7 +68,7 @@
     display: flex;
     flex-direction: column;
     box-shadow: 2px 0 10px rgba(0,0,0,0.03);
-    z-index: 10;
+    z-index: 20;
     overflow-y: auto;
     color: #ffffff;
   }
@@ -163,7 +179,7 @@
     height: 100vh; box-sizing: border-box; overflow: hidden; background-color: var(--bg);
   }
   
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
   .header h1 { font-size: 20px; margin: 0; font-weight: 700; color: #1e293b; letter-spacing: -0.5px; }
   
   .btn-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -254,7 +270,7 @@
 
   .memo-sidebar {
     width: 270px; background-color: #ffffff; border-left: 1px solid var(--border);
-    padding: 16px; display: flex; flex-direction: column; box-shadow: -2px 0 10px rgba(0,0,0,0.02); z-index: 10;
+    padding: 16px; display: flex; flex-direction: column; box-shadow: -2px 0 10px rgba(0,0,0,0.02); z-index: 20;
     color: var(--text-main);
   }
   .memo-sidebar h2 { font-size: 15px; margin: 0 0 8px 0; color: #334155; font-weight: 700; display: flex; align-items: center; gap: 5px; }
@@ -294,6 +310,40 @@
   .modal-btn-cancel:hover { background: #cbd5e1; }
   .modal-btn-confirm { background: #ef4444; color: white; }
   .modal-btn-confirm:hover { background: #dc2626; }
+
+  /* 모바일 화면 대응 (너비 900px 이하) */
+  @media (max-width: 900px) {
+    body {
+      flex-direction: column;
+      overflow-y: auto;
+      height: auto;
+    }
+    .sidebar, .memo-sidebar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 85%;
+      max-width: 320px;
+      height: 100vh;
+      box-shadow: 5px 0 15px rgba(0,0,0,0.3);
+    }
+    .memo-sidebar {
+      left: auto;
+      right: 0;
+    }
+    /* 사이드바가 열렸을 때 클래스 */
+    .sidebar.mobile-open, .memo-sidebar.mobile-open {
+      display: flex;
+    }
+    .mobile-toggle-btn {
+      display: inline-flex;
+    }
+    .main-content {
+      height: 100vh;
+      overflow-y: auto;
+    }
+  }
 </style>
 </head>
 <body>
@@ -318,8 +368,11 @@
   </div>
 </div>
 
-<aside class="sidebar">
-  <h2>⚡ 스마트 누적 자동 배정</h2>
+<aside class="sidebar" id="leftSidebar">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <h2 style="margin:0;">⚡ 스마트 누적 자동 배정</h2>
+    <button onclick="toggleSidebar('leftSidebar')" style="background:none; border:none; color:white; font-size:16px; cursor:pointer; display:none;" class="close-sidebar-btn">✕</button>
+  </div>
   
   <div class="sidebar-section" style="padding: 8px 12px; margin-bottom: 10px;">
     <div class="sidebar-section-title" style="margin-bottom: 6px; padding-bottom: 4px;">📌 1. 수업 기본 정보</div>
@@ -447,13 +500,19 @@
 
 <main class="main-content" id="captureArea">
   <div class="header">
-    <h1 id="calTitle">🗓️ 2026 창의적 체험활동 스케줄</h1>
-    <div class="btn-group">
-      <button class="save-btn" onclick="saveAsHtmlFile()">💾 공유용 파일 다운로드</button>
-      <button class="json-btn" onclick="saveToSheet()">☁️ 스프레드시트 저장</button>
-      <button class="json-btn" onclick="loadFromSheet()" style="background-color: #8b5cf6;">☁️ 스프레드시트 불러오기</button>
-      <button class="excel-btn" onclick="exportFullExcel()">📊 2026 전체 엑셀</button>
-      <button class="print-btn" onclick="captureScreen()">📸 스크린샷</button>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <button class="mobile-toggle-btn" onclick="toggleSidebar('leftSidebar')">⚡ 자동배정</button>
+      <h1 id="calTitle">🗓️ 2026 창의적 체험활동 스케줄</h1>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div class="btn-group">
+        <button class="save-btn" onclick="saveAsHtmlFile()">💾 공유용 파일</button>
+        <button class="json-btn" onclick="saveToSheet()">☁️ 스프레드시트 저장</button>
+        <button class="json-btn" onclick="loadFromSheet()" style="background-color: #8b5cf6;">☁️ 불러오기</button>
+        <button class="excel-btn" onclick="exportFullExcel()">📊 엑셀</button>
+        <button class="print-btn" onclick="captureScreen()">📸 캡처</button>
+      </div>
+      <button class="mobile-toggle-btn" onclick="toggleSidebar('rightSidebar')" style="background-color: #d97706;">📝 메모</button>
     </div>
   </div>
   <div class="month-tabs" id="monthTabs"></div>
@@ -462,8 +521,11 @@
   </div>
 </main>
 
-<aside class="memo-sidebar">
-  <h2>📝 중요 사항 메모</h2>
+<aside class="memo-sidebar" id="rightSidebar">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+    <h2 style="margin:0;">📝 중요 사항 메모</h2>
+    <button onclick="toggleSidebar('rightSidebar')" style="background:none; border:none; color:#334155; font-size:16px; cursor:pointer; display:none;" class="close-memo-btn">✕</button>
+  </div>
   <textarea id="memoPad" placeholder="학교 연락처, 준비물, 특이사항 등을 여기에 자유롭게 기록하세요..."></textarea>
   
   <h2>📌 스케줄 임시 보관함</h2>
@@ -476,8 +538,8 @@ const year = 2026;
 const months = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 let currentMonth = 3;
 
-// 🔗 구글 Apps Script 웹 앱 URL 입력 공간
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqtgmkvcVr54T81r2tVSU5wJmDOwCl7Z8kaU_i2rgoFqtADTvTpB4HR_rNIsonmcrlPQ/exec";
+// 🔗 구글 Apps Script 웹 앱 URL
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqtgmkvCVr54T81r2tVSU5wJmDOWCl7Z8kaU_i2rgoFqtADTvTpB4HR_rNlsonmcrlPQ/exec";
 
 const holidays2026 = {
   "5-1": "근로자의날", "5-4": "재량휴업일", "5-5": "어린이날", "5-25": "부처님오신날 대체", 
@@ -499,6 +561,23 @@ const themes = [
 ];
 let selectedColorIndex = 0; 
 let pendingPlacementData = null;
+
+function toggleSidebar(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('mobile-open');
+}
+
+// 모바일 환경에서 닫기 버튼 표시 제어
+window.addEventListener('resize', checkMobileView);
+function checkMobileView() {
+  if (window.innerWidth <= 900) {
+    document.querySelectorAll('.close-sidebar-btn, .close-memo-btn').forEach(b => b.style.display = 'block');
+  } else {
+    document.querySelectorAll('.close-sidebar-btn, .close-memo-btn').forEach(b => b.style.display = 'none');
+    document.getElementById('leftSidebar').classList.remove('mobile-open');
+    document.getElementById('rightSidebar').classList.remove('mobile-open');
+  }
+}
 
 function renderColorPicker() {
   const container = document.getElementById("colorPicker");
@@ -1120,7 +1199,7 @@ async function saveToSheet() {
   try {
     const response = await fetch(APPS_SCRIPT_URL, {
       method: "POST",
-      mode: "no-cors", // Google Apps Script 제약으로 인해 no-cors 사용
+      mode: "no-cors",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(backupData)
     });
@@ -1171,7 +1250,7 @@ async function loadFromSheet() {
   }
 }
 
-/* 💾 공유용 파일 다운로드 (안전한 전체 소스 복사 방식) */
+/* 💾 공유용 파일 다운로드 */
 function saveAsHtmlFile() {
   syncStorageBox();
   syncCurrentMonthCells();
@@ -1230,7 +1309,7 @@ function saveAsHtmlFile() {
   showAlert("공유용 파일이 성공적으로 다운로드되었습니다!", "✅ 완료");
 }
 
-/* 📊 2026년 전체 연간 스케줄 달력 형태 그대로 엑셀 내보내기 */
+/* 📊 2026년 전체 연간 스케줄 엑셀 내보내기 */
 function exportFullExcel() {
   syncCurrentMonthCells();
 
@@ -1328,7 +1407,7 @@ function exportFullExcel() {
   document.body.removeChild(link);
 }
 
-/* 📸 스크린샷 캡처 및 다운로드 함수 */
+/* 📸 스크린샷 캡처 */
 function captureScreen() {
   const targetElement = document.getElementById("captureArea");
   
@@ -1354,6 +1433,7 @@ window.onload = () => {
   renderColorPicker(); 
   renderTabs();
   renderCalendar();
+  checkMobileView();
 };
 </script>
 </body>
