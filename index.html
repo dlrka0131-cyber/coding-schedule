@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 창체 코딩 스케줄러</title>
+<!-- 📸 html2canvas 라이브러리 추가 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap');
+  
+  :root {
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --bg: #ffffff;
+    --sidebar-bg: #1e293b;
+    --border: #cbd5e1;
+    --text-main: #0f172a;
+    --text-sub: #475569;
+  }
+
+  body { 
+    font-family: 'Pretendard', sans-serif; 
+    background-color: var(--bg); 
+    margin: 0;
+    padding: 0;
+    color: var(--text-main);
+    display: flex;
+    height: 100vh; 
+    overflow: hidden; 
+  }
+  
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+  
+  /* 1단: 좌측 사이드바 */
+  .sidebar {
+    width: 320px;
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid #334155;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.03);
+    z-index: 10;
+    overflow-y: auto;
+    color: #ffffff;
+  }
+  
+  .sidebar h2 { font-size: 16px; margin: 0 0 12px 0; color: #ffffff; font-weight: 700; }
+  
+  .sidebar-section {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+  .sidebar-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 6px;
+  }
+
+  .sidebar-section.dark-bg {
+    background: #0f172a;
+    border-color: #334155;
+  }
+  .sidebar-section.dark-bg .sidebar-section-title {
+    color: #ffffff;
+    border-bottom-color: #334155;
+  }
+
+  .input-group { margin-bottom: 10px; }
+  .input-group:last-child { margin-bottom: 0; }
+  .input-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #ffffff; }
+  .sidebar-section.dark-bg .input-group label { color: #ffffff; }
+
+  .input-group input[type="text"], .input-group input[type="date"], .input-group input[type="number"], .input-group select { 
+    width: 100%; padding: 8px; border: 1.5px solid #a5b4fc; border-radius: 6px; 
+    box-sizing: border-box; font-family: inherit; font-size: 13px; background-color: #1e293b; color: #ffffff;
+    box-shadow: 0 0 8px rgba(165, 180, 252, 0.3);
+    transition: all 0.2s;
+  }
+  .input-group input:focus, .input-group select:focus { 
+    outline: none; 
+    border-color: #818cf8; 
+    box-shadow: 0 0 12px rgba(129, 140, 248, 0.6); 
+  }
+  
+  .day-period-grid {
+    display: flex; flex-direction: column; gap: 8px; background: #1e293b; 
+    padding: 10px; border-radius: 6px; border: 1px solid #334155;
+  }
+  .dp-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .dp-label { font-weight: 700; width: 14px; color: #ffffff; }
+  
+  .btn-row { display: flex; gap: 3px; }
+  .action-btn {
+    font-size: 10px; padding: 2px 6px; border: 1px solid #334155; border-radius: 4px;
+    background: #334155; cursor: pointer; color: #ffffff; transition: background 0.2s; font-family: inherit;
+  }
+  .action-btn:hover { background: #475569; color: #ffffff; }
+  
+  .dp-checkboxes { display: flex; gap: 8px; margin-left: auto; }
+  .dp-checkboxes label { display: flex; align-items: center; gap: 3px; cursor: pointer; margin: 0; font-weight: 500; color: #ffffff; font-size: 11px;}
+
+  .color-picker-container { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(4px, 0.8vw, 8px); justify-items: center; padding: 4px 2px; }
+  .color-swatch {
+    width: clamp(20px, 2.4vw, 28px); height: clamp(20px, 2.4vw, 28px); border-radius: 50%; cursor: pointer;
+    position: relative; transition: transform 0.1s; box-shadow: 0 2px 4px rgba(0,0,0,0.2); border: 2px solid transparent;
+  }
+  .color-swatch:hover { transform: scale(1.15); }
+  .color-swatch.active { transform: scale(1.15); box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #818cf8; }
+  .color-swatch.active::after {
+    content: "✓"; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); font-size: 13px; font-weight: bold; color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  .add-btn {
+    width: 100%; padding: 12px; background-color: var(--primary); color: white;
+    border: none; border-radius: 6px; font-weight: 600; font-size: 13.5px; cursor: pointer;
+    margin-top: 5px; transition: background 0.2s, transform 0.1s; font-family: inherit;
+  }
+  .add-btn:hover { background-color: var(--primary-hover); }
+  .add-btn:active { transform: scale(0.98); }
+
+  #logArea { margin-top: 15px; display: flex; flex-direction: column; gap: 10px; }
+  .log-item {
+    background: #ffffff; padding: 12px; border-radius: 6px; font-size: 12px; 
+    border: 1px solid #cbd5e1; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    color: var(--text-main); line-height: 1.5; position: relative;
+  }
+  .log-item strong { color: var(--text-main); font-weight: 700; }
+  
+  .log-delete-btn {
+    position: absolute; top: 10px; right: 10px; background: #fee2e2; border: none;
+    color: #dc2626; font-size: 10px; font-weight: 700; cursor: pointer;
+    width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .log-delete-btn:hover { background: #f87171; color: white; }
+
+  .main-content {
+    flex: 1; display: flex; flex-direction: column; padding: 12px 16px; 
+    height: 100vh; box-sizing: border-box; overflow: hidden; background-color: var(--bg);
+  }
+  
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .header h1 { font-size: 20px; margin: 0; font-weight: 700; color: #1e293b; letter-spacing: -0.5px; }
+  
+  .btn-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .save-btn {
+    padding: 8px 12px; background-color: #3b82f6; color: white; border: none; border-radius: 6px;
+    font-weight: 600; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: background 0.2s; font-family: inherit;
+  }
+  .save-btn:hover { background-color: #2563eb; }
+  
+  .excel-btn {
+    padding: 8px 12px; background-color: #059669; color: white; border: none; border-radius: 6px;
+    font-weight: 600; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: background 0.2s; font-family: inherit;
+  }
+  .excel-btn:hover { background-color: #047857; }
+
+  .json-btn {
+    padding: 8px 12px; background-color: #d97706; color: white; border: none; border-radius: 6px;
+    font-weight: 600; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: background 0.2s; font-family: inherit;
+  }
+  .json-btn:hover { background-color: #b45309; }
+
+  .print-btn {
+    padding: 8px 12px; background-color: #4f46e5; color: white; border: none; border-radius: 6px;
+    font-weight: 600; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: background 0.2s; font-family: inherit;
+  }
+  .print-btn:hover { background-color: #4338ca; }
+
+  .month-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab {
+    padding: 6px 14px; border-radius: 20px; background: white; border: 1px solid var(--border);
+    cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-sub); transition: all 0.2s; font-family: inherit;
+  }
+  .tab:hover { background: #e2e8f0; color: #1e293b; }
+  .tab.active { background: #334155; color: white; border-color: #334155; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+  .table-container { 
+    flex: 1; overflow: hidden; background: white; border-radius: 8px; 
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+    display: flex; flex-direction: column; border: 2.5px solid #475569;
+  }
+  
+  table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; }
+  th, td { border: 1px solid #cbd5e1; text-align: center; } 
+  
+  .time-col { background-color: #ffffff; font-weight: 700; color: #334155; font-size: 12px; width: 45px; border-right: 2px solid #94a3b8; }
+  .day-header { background-color: #ffffff; height: 32px; font-weight: 700; color: #334155; border-bottom: 2px solid #94a3b8; }
+  .date-col-header { font-size: 12.5px; font-weight: 700; color: #1e293b; padding: 0 4px; background-color: #ffffff; }
+
+  .week-start-row .day-header, .week-start-row .time-col {
+    border-top: 2px solid #94a3b8 !important;
+  }
+
+  .holiday-text { color: #ef4444 !important; }
+  .holiday-bg { background-color: #fef2f2 !important; }
+  .holiday-label { display: block; font-size: 10px; font-weight: 600; color: #ef4444; margin-top: 2px; letter-spacing: -0.5px; }
+
+  .schedule-row { height: 1%; } 
+  .schedule-cell { vertical-align: top; padding: 0; position: relative; background-color: #ffffff; transition: background-color 0.2s; }
+  .schedule-cell.drag-over, .storage-box.drag-over { background-color: #e2e8f0 !important; }
+  
+  .cell-content {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; 
+    padding: 4px; overflow-y: auto; outline: none;
+    display: flex; flex-direction: column; gap: 4px;
+    -ms-overflow-style: none; scrollbar-width: none; 
+  }
+  .cell-content::-webkit-scrollbar { display: none; }
+
+  .schedule-block {
+    padding: 3px 6px; 
+    border-radius: 4px; 
+    font-size: 11px; 
+    line-height: 1.3; 
+    font-weight: 600; 
+    border-left: 3px solid; 
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05); 
+    text-align: left; 
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis;
+    cursor: grab;
+  }
+  .schedule-block:active { cursor: grabbing; }
+
+  .memo-sidebar {
+    width: 270px; background-color: #ffffff; border-left: 1px solid var(--border);
+    padding: 16px; display: flex; flex-direction: column; box-shadow: -2px 0 10px rgba(0,0,0,0.02); z-index: 10;
+    color: var(--text-main);
+  }
+  .memo-sidebar h2 { font-size: 15px; margin: 0 0 8px 0; color: #334155; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  
+  .memo-sidebar textarea {
+    flex: 1; width: 100%; box-sizing: border-box; padding: 12px; 
+    border: 1px solid #fde047; border-radius: 6px; font-family: inherit; font-size: 13px; line-height: 1.6;
+    resize: none; color: #451a03; background: #fefce8; outline: none; transition: border 0.2s, background 0.2s;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); margin-bottom: 15px;
+  }
+  .memo-sidebar textarea:focus { border-color: #eab308; background: #fef9c3; }
+
+  .storage-box {
+    min-height: 90px; max-height: 140px; background: #ffffff; border: 2px dashed #cbd5e1;
+    border-radius: 6px; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+    transition: background 0.2s;
+  }
+  .storage-box .schedule-block { width: 100%; box-sizing: border-box; }
+
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.6);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; backdrop-filter: blur(2px);
+  }
+  .modal-box {
+    background: white; width: 340px; padding: 24px; border-radius: 12px;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+    text-align: center;
+  }
+  .modal-box h3 { margin: 0 0 10px 0; color: #dc2626; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .modal-box p { font-size: 14px; color: #475569; line-height: 1.5; margin: 0 0 20px 0; }
+  .modal-box .highlight { color: #dc2626; font-weight: 700; font-size: 15px; }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; }
+  .modal-btn { padding: 10px 16px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: inherit; }
+  .modal-btn-cancel { background: #e2e8f0; color: #475569; }
+  .modal-btn-cancel:hover { background: #cbd5e1; }
+  .modal-btn-confirm { background: #ef4444; color: white; }
+  .modal-btn-confirm:hover { background: #dc2626; }
+</style>
+</head>
+<body>
+
+<div id="overlapModal" class="modal-overlay" style="display: none;">
+  <div class="modal-box">
+    <h3>⚠️ 스케줄 겹침 경고</h3>
+    <p>선택하신 기간 내에 이미 배정된 스케줄이<br><span class="highlight" id="overlapCountText">0</span>건 발견되었습니다.</p>
+    <p style="font-size: 13px; color: #64748b;">이대로 진행하시면 같은 칸에 스케줄이 중복 배정됩니다.<br>그래도 무시하고 추가하시겠습니까?</p>
+    <div class="modal-btns">
+      <button class="modal-btn modal-btn-cancel" onclick="closeOverlapModal()">취소 및 재설정</button>
+      <button class="modal-btn modal-btn-confirm" onclick="confirmPlacement()">무시하고 배정</button>
+    </div>
+  </div>
+</div>
+
+<div id="genericModal" class="modal-overlay" style="display: none;">
+  <div class="modal-box">
+    <h3 id="genericModalTitle">⚠️ 알림</h3>
+    <p id="genericModalMessage" style="white-space: pre-line;"></p>
+    <div class="modal-btns" id="genericModalBtns"></div>
+  </div>
+</div>
+
+<aside class="sidebar">
+  <h2>⚡ 스마트 누적 자동 배정</h2>
+  
+  <div class="sidebar-section" style="padding: 8px 12px; margin-bottom: 10px;">
+    <div class="sidebar-section-title" style="margin-bottom: 6px; padding-bottom: 4px;">📌 1. 수업 기본 정보</div>
+    <div class="input-group" style="margin-bottom: 6px;">
+      <input type="text" id="autoTitle" placeholder="수업명 (예: 솔빛초 5학년)">
+    </div>
+
+    <div style="display: flex; gap: 8px; align-items: flex-end;">
+      <div class="input-group" style="flex: 1; margin-bottom: 0;">
+        <label>학급 수</label>
+        <input type="number" id="autoClasses" placeholder="예: 9" min="1">
+      </div>
+      <div class="input-group" style="flex: 1; margin-bottom: 0;">
+        <label>배정 시수</label>
+        <input type="number" id="autoSessions" placeholder="예: 8" min="1">
+      </div>
+      <div style="flex: 1; display: flex; align-items: center; height: 35px;">
+        <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; margin: 0; font-size: 11.5px; font-weight: 600; color: #ffffff; white-space: nowrap;">
+          <input type="checkbox" id="autoIsDouble" style="width: 14px; height: 14px; margin: 0; accent-color: #4f46e5;">
+          연차시
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">📅 2. 기간 및 요일/교시 설정</div>
+    <div style="display: flex; gap: 8px;">
+      <div class="input-group" style="flex: 1.5;">
+        <label>시작일</label>
+        <input type="date" id="autoStart" value="2026-10-12">
+      </div>
+      <div class="input-group" style="flex: 1;">
+        <label>시작 교시</label>
+        <select id="autoStartPeriod">
+          <option value="1">1교시</option>
+          <option value="2">2교시</option>
+          <option value="3">3교시</option>
+          <option value="4">4교시</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="input-group" style="margin-top: 8px;">
+      <label>요일별 수업 교시 세밀 선택</label>
+      <div class="day-period-grid">
+        <div class="dp-row">
+          <span class="dp-label">월</span>
+          <div class="btn-row">
+            <button class="action-btn" type="button" onclick="checkDay(1, true)">모두</button>
+            <button class="action-btn" type="button" onclick="checkDay(1, false)">취소</button>
+          </div>
+          <div class="dp-checkboxes">
+            <label><input type="checkbox" class="dp-check" data-day="1" value="1교시"> 1</label>
+            <label><input type="checkbox" class="dp-check" data-day="1" value="2교시"> 2</label>
+            <label><input type="checkbox" class="dp-check" data-day="1" value="3교시"> 3</label>
+            <label><input type="checkbox" class="dp-check" data-day="1" value="4교시"> 4</label>
+          </div>
+        </div>
+        <div class="dp-row">
+          <span class="dp-label">화</span>
+          <div class="btn-row">
+            <button class="action-btn" type="button" onclick="checkDay(2, true)">모두</button>
+            <button class="action-btn" type="button" onclick="checkDay(2, false)">취소</button>
+          </div>
+          <div class="dp-checkboxes">
+            <label><input type="checkbox" class="dp-check" data-day="2" value="1교시"> 1</label>
+            <label><input type="checkbox" class="dp-check" data-day="2" value="2교시"> 2</label>
+            <label><input type="checkbox" class="dp-check" data-day="2" value="3교시"> 3</label>
+            <label><input type="checkbox" class="dp-check" data-day="2" value="4교시"> 4</label>
+          </div>
+        </div>
+        <div class="dp-row">
+          <span class="dp-label">수</span>
+          <div class="btn-row">
+            <button class="action-btn" type="button" onclick="checkDay(3, true)">모두</button>
+            <button class="action-btn" type="button" onclick="checkDay(3, false)">취소</button>
+          </div>
+          <div class="dp-checkboxes">
+            <label><input type="checkbox" class="dp-check" data-day="3" value="1교시"> 1</label>
+            <label><input type="checkbox" class="dp-check" data-day="3" value="2교시"> 2</label>
+            <label><input type="checkbox" class="dp-check" data-day="3" value="3교시"> 3</label>
+            <label><input type="checkbox" class="dp-check" data-day="3" value="4교시"> 4</label>
+          </div>
+        </div>
+        <div class="dp-row">
+          <span class="dp-label">목</span>
+          <div class="btn-row">
+            <button class="action-btn" type="button" onclick="checkDay(4, true)">모두</button>
+            <button class="action-btn" type="button" onclick="checkDay(4, false)">취소</button>
+          </div>
+          <div class="dp-checkboxes">
+            <label><input type="checkbox" class="dp-check" data-day="4" value="1교시"> 1</label>
+            <label><input type="checkbox" class="dp-check" data-day="4" value="2교시"> 2</label>
+            <label><input type="checkbox" class="dp-check" data-day="4" value="3교시"> 3</label>
+            <label><input type="checkbox" class="dp-check" data-day="4" value="4교시"> 4</label>
+          </div>
+        </div>
+        <div class="dp-row">
+          <span class="dp-label">금</span>
+          <div class="btn-row">
+            <button class="action-btn" type="button" onclick="checkDay(5, true)">모두</button>
+            <button class="action-btn" type="button" onclick="checkDay(5, false)">취소</button>
+          </div>
+          <div class="dp-checkboxes">
+            <label><input type="checkbox" class="dp-check" data-day="5" value="1교시"> 1</label>
+            <label><input type="checkbox" class="dp-check" data-day="5" value="2교시"> 2</label>
+            <label><input type="checkbox" class="dp-check" data-day="5" value="3교시"> 3</label>
+            <label><input type="checkbox" class="dp-check" data-day="5" value="4교시"> 4</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-section dark-bg">
+    <div class="sidebar-section-title">🎨 3. 표시 색상 지정</div>
+    <div class="color-picker-container" id="colorPicker"></div>
+  </div>
+
+  <button class="add-btn" onclick="executeAutoFill()">스케줄 자동 생성하기</button>
+  
+  <div id="logArea"></div>
+</aside>
+
+<main class="main-content" id="captureArea">
+  <div class="header">
+    <h1 id="calTitle">🗓️ 2026 창의적 체험활동 스케줄</h1>
+    <div class="btn-group">
+      <button class="save-btn" onclick="saveAsHtmlFile()">💾 공유용 파일 다운로드</button>
+      <button class="json-btn" onclick="saveToSheet()">☁️ 스프레드시트 저장</button>
+      <button class="json-btn" onclick="loadFromSheet()" style="background-color: #8b5cf6;">☁️ 스프레드시트 불러오기</button>
+      <button class="excel-btn" onclick="exportFullExcel()">📊 2026 전체 엑셀</button>
+      <button class="print-btn" onclick="captureScreen()">📸 스크린샷</button>
+    </div>
+  </div>
+  <div class="month-tabs" id="monthTabs"></div>
+  <div class="table-container">
+    <table id="calendarTable"></table>
+  </div>
+</main>
+
+<aside class="memo-sidebar">
+  <h2>📝 중요 사항 메모</h2>
+  <textarea id="memoPad" placeholder="학교 연락처, 준비물, 특이사항 등을 여기에 자유롭게 기록하세요..."></textarea>
+  
+  <h2>📌 스케줄 임시 보관함</h2>
+  <div id="storageBox" class="storage-box" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropToStorage(event)">
+  </div>
+</aside>
+
+<script>
+const year = 2026;
+const months = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+let currentMonth = 3;
+
+// 🔗 구글 Apps Script 웹 앱 URL 입력 공간
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqtgmkvcVr54T81r2tVSU5wJmDOwCl7Z8kaU_i2rgoFqtADTvTpB4HR_rNIsonmcrlPQ/exec";
+
+const holidays2026 = {
+  "5-1": "근로자의날", "5-4": "재량휴업일", "5-5": "어린이날", "5-25": "부처님오신날 대체", 
+  "6-3": "2026 지방선거", "8-17": "광복절 대체", "9-24": "추석 연휴", "9-25": "추석", 
+  "10-5": "개천절 대체", "10-9": "한글날", "12-25": "크리스마스"
+};
+
+let scheduleData = {};
+months.forEach(m => scheduleData[m] = {});
+let storageBlocksHTML = "";
+
+const themes = [
+  { bg: "#fef2f2", border: "#f87171", text: "#991b1b", swatch: "#f87171" }, // 빨강
+  { bg: "#fff7ed", border: "#fb923c", text: "#9a3412", swatch: "#fb923c" }, // 주황
+  { bg: "#fefce8", border: "#fbbf24", text: "#854d0e", swatch: "#fbbf24" }, // 노랑
+  { bg: "#f0fdf4", border: "#4ade80", text: "#166534", swatch: "#4ade80" }, // 초록
+  { bg: "#eff6ff", border: "#60a5fa", text: "#1e40af", swatch: "#60a5fa" }, // 파랑
+  { bg: "#faf5ff", border: "#c084fc", text: "#6b21a8", swatch: "#c084fc" }  // 보라
+];
+let selectedColorIndex = 0; 
+let pendingPlacementData = null;
+
+function renderColorPicker() {
+  const container = document.getElementById("colorPicker");
+  container.innerHTML = "";
+  themes.forEach((theme, index) => {
+    const div = document.createElement("div");
+    div.className = `color-swatch ${index === selectedColorIndex ? 'active' : ''}`;
+    div.style.backgroundColor = theme.swatch;
+    div.style.borderColor = theme.swatch;
+    div.onclick = () => {
+      selectedColorIndex = index;
+      renderColorPicker(); 
+    };
+    container.appendChild(div);
+  });
+}
+
+function checkDay(day, isCheck) {
+  const checkboxes = document.querySelectorAll(`.dp-check[data-day="${day}"]`);
+  checkboxes.forEach(cb => cb.checked = isCheck);
+}
+
+const memoPad = document.getElementById('memoPad');
+memoPad.addEventListener('input', function() {
+  saveData();
+});
+
+function dragStart(ev) {
+  ev.dataTransfer.setData("text/plain", ev.target.id);
+  ev.dataTransfer.effectAllowed = "move";
+}
+
+function dragOver(ev) {
+  ev.preventDefault();
+  ev.dataTransfer.dropEffect = "move";
+  const target = ev.target.closest('.schedule-cell, .storage-box');
+  if (target) {
+    target.classList.add('drag-over');
+  }
+}
+
+function dragLeave(ev) {
+  const target = ev.target.closest('.schedule-cell, .storage-box');
+  if (target) target.classList.remove('drag-over');
+}
+
+function drop(ev) {
+  ev.preventDefault();
+  const target = ev.target.closest('.schedule-cell, .storage-box');
+  if (target) target.classList.remove('drag-over');
+
+  const targetContent = ev.target.closest('.cell-content');
+  if (!targetContent) return;
+
+  const data = ev.dataTransfer.getData("text/plain");
+  const draggedElement = document.getElementById(data);
+  
+  if (draggedElement) {
+    targetContent.appendChild(draggedElement);
+    syncStorageBox();
+    syncScheduleData(); 
+    updateSessionNumbers();
+    renderCalendar();
+    saveData();
+  }
+}
+
+function dropToStorage(ev) {
+  ev.preventDefault();
+  const storageBox = document.getElementById('storageBox');
+  storageBox.classList.remove('drag-over');
+
+  const data = ev.dataTransfer.getData("text/plain");
+  const draggedElement = document.getElementById(data);
+  
+  if (draggedElement) {
+    storageBox.appendChild(draggedElement);
+    syncStorageBox();
+    syncScheduleData();
+    updateSessionNumbers();
+    renderCalendar();
+    saveData();
+  }
+}
+
+function syncStorageBox() {
+  const storageBox = document.getElementById('storageBox');
+  storageBlocksHTML = storageBox.innerHTML;
+}
+
+function syncScheduleData() {
+  syncCurrentMonthCells();
+}
+
+function syncCurrentMonthCells() {
+  const cells = document.querySelectorAll('.cell-content[data-key]');
+  cells.forEach(cell => {
+    const key = cell.getAttribute('data-key');
+    scheduleData[currentMonth][key] = cell.innerHTML;
+  });
+}
+
+function updateSessionNumbers() {
+  const periodMap = { "1교시": 1, "2교시": 2, "3교시": 3, "4교시": 4, "5교시": 5 };
+  let groups = {};
+
+  let allSearchAreas = [];
+  for (let m in scheduleData) {
+    for (let key in scheduleData[m]) {
+      if (scheduleData[m][key]) allSearchAreas.push(scheduleData[m][key]);
+    }
+  }
+  allSearchAreas.push(storageBlocksHTML);
+
+  allSearchAreas.forEach(html => {
+    let tempDiv = document.createElement('div');
+    tempDiv.innerHTML = html;
+    let blocks = tempDiv.querySelectorAll('.schedule-block');
+    blocks.forEach(block => {
+      let groupClass = Array.from(block.classList).find(c => c.startsWith('group-'));
+      if (groupClass) {
+        if (!groups[groupClass]) groups[groupClass] = { items: [], classCount: 1, isDouble: false };
+        let cc = parseInt(block.getAttribute('data-class-count'));
+        if (cc) groups[groupClass].classCount = cc;
+        let isDbl = block.getAttribute('data-is-double') === 'true';
+        if (isDbl) groups[groupClass].isDouble = true;
+        let title = block.getAttribute('data-title') || block.innerText.replace(/\s*\d+([~-]\d+)?차시.*$/, '');
+
+        for (let m in scheduleData) {
+          for (let key in scheduleData[m]) {
+            if (scheduleData[m][key] && scheduleData[m][key].includes(block.id)) {
+              let parts = key.split('-');
+              let dateNum = parseInt(parts[0]);
+              let pIdx = periodMap[parts[1]] || 99;
+              groups[groupClass].items.push({
+                month: parseInt(m),
+                date: dateNum,
+                period: pIdx,
+                id: block.id,
+                title: title,
+                inStorage: false
+              });
+            }
+          }
+        }
+        if (storageBlocksHTML.includes(block.id) && !groups[groupClass].items.some(i => i.id === block.id)) {
+          groups[groupClass].items.push({
+            month: 99, date: 99, period: 99, id: block.id, title: title, inStorage: true
+          });
+        }
+      }
+    });
+  });
+
+  let newTexts = {};
+  for (let groupClass in groups) {
+    let groupData = groups[groupClass];
+    let items = groupData.items;
+    let classCount = groupData.classCount;
+    let isDouble = groupData.isDouble;
+
+    let calendarItems = items.filter(i => !i.inStorage);
+    calendarItems.sort((a, b) => {
+      if (a.month !== b.month) return a.month - b.month;
+      if (a.date !== b.date) return a.date - b.date;
+      return a.period - b.period;
+    });
+    
+    calendarItems.forEach((item, index) => {
+      if (isDouble) {
+         let meetingIndex = Math.floor(index / 2);
+         let newSession = Math.floor(meetingIndex / classCount) + 1;
+         let startCha = newSession * 2 - 1;
+         let endCha = newSession * 2;
+         newTexts[item.id] = `${item.title} ${startCha}~${endCha}차시`;
+      } else {
+         let newSession = Math.floor(index / classCount) + 1;
+         newTexts[item.id] = `${item.title} ${newSession}차시`;
+      }
+    });
+  }
+
+  for (let m in scheduleData) {
+    for (let key in scheduleData[m]) {
+      if (!scheduleData[m][key]) continue;
+      let tempDiv = document.createElement('div');
+      tempDiv.innerHTML = scheduleData[m][key];
+      let changed = false;
+      tempDiv.querySelectorAll('.schedule-block').forEach(block => {
+        if (newTexts[block.id] && block.innerText !== newTexts[block.id]) {
+          block.innerText = newTexts[block.id];
+          block.title = newTexts[block.id]; 
+          changed = true;
+        }
+      });
+      if (changed) scheduleData[m][key] = tempDiv.innerHTML;
+    }
+  }
+
+  if (storageBlocksHTML) {
+    let tempDiv = document.createElement('div');
+    tempDiv.innerHTML = storageBlocksHTML;
+    let changed = false;
+    tempDiv.querySelectorAll('.schedule-block').forEach(block => {
+      if (newTexts[block.id] && block.innerText !== newTexts[block.id]) {
+        block.innerText = newTexts[block.id];
+        block.title = newTexts[block.id]; 
+        changed = true;
+      }
+    });
+    if (changed) {
+      storageBlocksHTML = tempDiv.innerHTML;
+      document.getElementById('storageBox').innerHTML = storageBlocksHTML;
+    }
+  }
+}
+
+function executeAutoFill() {
+  const title = document.getElementById("autoTitle").value.trim();
+  const classCount = parseInt(document.getElementById("autoClasses").value);
+  const sessionCount = parseInt(document.getElementById("autoSessions").value);
+  const startDateStr = document.getElementById("autoStart").value;
+  const startPeriod = parseInt(document.getElementById("autoStartPeriod").value);
+  const isDouble = document.getElementById("autoIsDouble").checked;
+  
+  if(!title) { showAlert("수업명을 입력해주세요."); return; }
+  if(isNaN(classCount) || classCount < 1) { showAlert("학급 수를 정확히 입력해주세요."); return; }
+  if(isNaN(sessionCount) || sessionCount < 1) { showAlert("배정 시수를 정확히 입력해주세요."); return; }
+  if(!startDateStr) { showAlert("스케줄 시작일을 지정해주세요."); return; }
+
+  const startDate = new Date(startDateStr);
+  startDate.setHours(0,0,0,0);
+
+  const totalBlocksRequired = classCount * sessionCount;
+  const selectedDayPeriods = { 1:[], 2:[], 3:[], 4:[], 5:[] };
+  let hasSelection = false;
+  
+  document.querySelectorAll('.dp-check:checked').forEach(cb => {
+    const day = cb.getAttribute('data-day');
+    selectedDayPeriods[day].push(cb.value);
+    hasSelection = true;
+  });
+
+  if(!hasSelection) {
+    showAlert("수업을 진행할 요일과 교시를 최소 하나 이상 체크해주세요.");
+    return;
+  }
+  
+  let d = new Date(startDate);
+  let blocksPlaced = 0;
+  let intendedPlacements = [];
+  let overlapCount = 0;
+  
+  let maxLoopDays = 365; 
+  let loopCount = 0;
+
+  while(blocksPlaced < totalBlocksRequired && loopCount < maxLoopDays) {
+    let loopDate = new Date(d);
+    loopDate.setHours(0,0,0,0);
+
+    let dayOfWeek = loopDate.getDay(); 
+    const m = loopDate.getMonth() + 1;
+    const dateNum = loopDate.getDate();
+    const dateKey = `${m}-${dateNum}`;
+    
+    if (dayOfWeek >= 1 && dayOfWeek <= 5 && selectedDayPeriods[dayOfWeek].length > 0 && !holidays2026[dateKey]) {
+      if(months.includes(m)) {
+        let periodsList = selectedDayPeriods[dayOfWeek].map(p => parseInt(p.replace('교시','')));
+        periodsList.sort((a,b) => a - b);
+        
+        if (loopDate.getTime() === startDate.getTime()) {
+           periodsList = periodsList.filter(p => p >= startPeriod);
+        }
+        
+        let periodsToUse = [];
+        if (isDouble) {
+            for (let i = 0; i < periodsList.length; i++) {
+                if (periodsList[i] !== null) {
+                    if (i < periodsList.length - 1 && periodsList[i+1] === periodsList[i] + 1) {
+                        periodsToUse.push([periodsList[i], periodsList[i+1]]);
+                        periodsList[i+1] = null; 
+                    } else {
+                        periodsToUse.push([periodsList[i]]);
+                    }
+                }
+            }
+        } else {
+            periodsToUse = periodsList.map(p => [p]);
+        }
+
+        for(let pair of periodsToUse) {
+            for(let p of pair) {
+                if (blocksPlaced >= totalBlocksRequired) break;
+                const cellKey = `${dateNum}-${p}교시`;
+                intendedPlacements.push({ month: m, key: cellKey, period: p });
+                
+                if (scheduleData[m][cellKey] && scheduleData[m][cellKey].trim() !== "") {
+                  overlapCount++;
+                }
+                blocksPlaced++;
+            }
+            if (blocksPlaced >= totalBlocksRequired) break; 
+        }
+      }
+    }
+    d.setDate(d.getDate() + 1);
+    loopCount++;
+  }
+
+  if (blocksPlaced === 0) {
+    showAlert("조건에 맞는 스케줄 배정 공간이 없습니다.");
+    return;
+  }
+
+  pendingPlacementData = {
+    title, classCount, sessionCount, isDouble, totalBlocksRequired, blocksPlaced, 
+    intendedPlacements, groupId: Date.now(), startMonth: startDate.getMonth() + 1
+  };
+
+  if (overlapCount > 0) {
+    document.getElementById("overlapCountText").innerText = overlapCount;
+    document.getElementById("overlapModal").style.display = "flex";
+  } else {
+    confirmPlacement();
+  }
+}
+
+function closeOverlapModal() {
+  document.getElementById("overlapModal").style.display = "none";
+  pendingPlacementData = null;
+}
+
+function showAlert(message, title = "⚠️ 알림") {
+  return new Promise((resolve) => {
+    const overlay = document.getElementById("genericModal");
+    document.getElementById("genericModalTitle").innerText = title;
+    document.getElementById("genericModalMessage").innerText = message;
+    const btns = document.getElementById("genericModalBtns");
+    btns.innerHTML = `<button class="modal-btn modal-btn-confirm">확인</button>`;
+    overlay.style.display = "flex";
+
+    const finish = () => {
+      overlay.style.display = "none";
+      resolve();
+    };
+    btns.querySelector(".modal-btn-confirm").onclick = finish;
+    overlay.onclick = (e) => { if (e.target === overlay) finish(); };
+  });
+}
+
+function showConfirm(message, title = "⚠️ 확인") {
+  return new Promise((resolve) => {
+    const overlay = document.getElementById("genericModal");
+    document.getElementById("genericModalTitle").innerText = title;
+    document.getElementById("genericModalMessage").innerText = message;
+    const btns = document.getElementById("genericModalBtns");
+    btns.innerHTML = `
+      <button class="modal-btn modal-btn-cancel">취소</button>
+      <button class="modal-btn modal-btn-confirm">확인</button>
+    `;
+    overlay.style.display = "flex";
+
+    const finish = (result) => {
+      overlay.style.display = "none";
+      resolve(result);
+    };
+    btns.querySelector(".modal-btn-cancel").onclick = () => finish(false);
+    btns.querySelector(".modal-btn-confirm").onclick = () => finish(true);
+    overlay.onclick = (e) => { if (e.target === overlay) finish(false); };
+  });
+}
+
+function confirmPlacement() {
+  document.getElementById("overlapModal").style.display = "none";
+  if (!pendingPlacementData) return;
+
+  const p = pendingPlacementData;
+  const currentTheme = themes[selectedColorIndex];
+
+  if (p.blocksPlaced < p.totalBlocksRequired) {
+    showAlert(`기간 내 빈자리가 부족하여 ${p.blocksPlaced}개의 스케줄만 들어갔습니다.\n(총 필요 시수: ${p.totalBlocksRequired}시간)`);
+  }
+
+  for (let item of p.intendedPlacements) {
+    const displayTitle = p.title;
+    const uniqueId = `block-${p.groupId}-${Math.random().toString(36).substr(2, 9)}`;
+    const blockHTML = `<div id="${uniqueId}" class="schedule-block group-${p.groupId}" draggable="true" ondragstart="dragStart(event)" contenteditable="false" style="background-color: ${currentTheme.bg}; border-left-color: ${currentTheme.border}; color: ${currentTheme.text};" title="${displayTitle}" data-class-count="${p.classCount}" data-is-double="${p.isDouble}" data-title="${p.title}">${displayTitle}</div>`;
+    
+    if(scheduleData[item.month][item.key]) {
+        scheduleData[item.month][item.key] += blockHTML;
+    } else {
+        scheduleData[item.month][item.key] = blockHTML;
+    }
+  }
+
+  const logArea = document.getElementById("logArea");
+  const logDiv = document.createElement("div");
+  logDiv.className = "log-item";
+  logDiv.style.borderLeft = `4px solid ${currentTheme.border}`;
+  logDiv.innerHTML = `
+    <div style="padding-right: 24px;">
+      <div style="color: ${currentTheme.text}; font-size: 13px;"><strong>${p.title}</strong> ${p.isDouble ? '<span style="color:#d97706">(블록타임)</span>' : ''} 완료</div>
+      <div style="margin-top: 4px; color: #475569;">${p.classCount}학급 × ${p.sessionCount}차시 = <strong>총 ${p.totalBlocksRequired}시간</strong></div>
+    </div>
+    <button class="log-delete-btn" onclick="deleteSchedule(${p.groupId}, this)" title="스케줄 일괄 삭제">✕</button>
+  `;
+  logArea.prepend(logDiv);
+
+  if (months.includes(p.startMonth)) currentMonth = p.startMonth;
+
+  updateSessionNumbers();
+  renderTabs();
+  renderCalendar();
+  
+  document.getElementById("autoTitle").value = "";
+  pendingPlacementData = null;
+  saveData();
+}
+
+async function deleteSchedule(groupId, btnElement) {
+  const confirmed = await showConfirm("해당 스케줄을 삭제하시겠습니까?\n달력 및 보관함에 등록된 관련 수업 시간표도 모두 함께 지워집니다.", "🗑️ 스케줄 삭제");
+  if (!confirmed) return;
+
+  const groupClass = `group-${groupId}`;
+  for(let m in scheduleData) {
+    for(let key in scheduleData[m]) {
+      if (scheduleData[m][key].includes(groupClass)) {
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = scheduleData[m][key];
+        tempDiv.querySelectorAll(`.${groupClass}`).forEach(b => b.remove());
+        scheduleData[m][key] = tempDiv.innerHTML;
+      }
+    }
+  }
+  if (storageBlocksHTML.includes(groupClass)) {
+    let tempDiv = document.createElement('div');
+    tempDiv.innerHTML = storageBlocksHTML;
+    tempDiv.querySelectorAll(`.${groupClass}`).forEach(b => b.remove());
+    storageBlocksHTML = tempDiv.innerHTML;
+    document.getElementById('storageBox').innerHTML = storageBlocksHTML;
+  }
+
+  btnElement.closest('.log-item').remove();
+  renderCalendar();
+  saveData();
+}
+
+function generateWeeksForMonth(monthIndex) {
+  let weeks = [];
+  let d = new Date(year, monthIndex - 1, 1); 
+  let currentWeek = [null, null, null, null, null]; 
+  
+  while (d.getMonth() === monthIndex - 1) {
+    let dayOfWeek = d.getDay(); 
+    if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+      currentWeek[dayOfWeek - 1] = d.getDate();
+    }
+    if (dayOfWeek === 5 || d.getDate() === new Date(year, monthIndex, 0).getDate()) {
+      if (currentWeek.some(day => day !== null)) weeks.push([...currentWeek]);
+      currentWeek = [null, null, null, null, null];
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  return weeks;
+}
+
+function changeMonth(m) {
+  syncCurrentMonthCells();
+  currentMonth = m;
+  renderTabs();
+  renderCalendar();
+}
+
+function renderTabs() {
+  const tabsContainer = document.getElementById("monthTabs");
+  tabsContainer.innerHTML = "";
+  months.forEach(m => {
+    const btn = document.createElement("button");
+    btn.className = `tab ${m === currentMonth ? 'active' : ''}`;
+    btn.innerText = `${m}월`;
+    btn.onclick = function() { changeMonth(m); };
+    tabsContainer.appendChild(btn);
+  });
+  document.getElementById("calTitle").innerText = `🗓️ 2026년 ${currentMonth}월 스케줄`;
+}
+
+function renderCalendar() {
+  const table = document.getElementById("calendarTable");
+  table.innerHTML = "";
+  const weeks = generateWeeksForMonth(currentMonth);
+  const dayNames = ["월", "화", "수", "목", "금"];
+  let tbody = document.createElement("tbody");
+
+  weeks.forEach((week, weekIndex) => {
+    let trDate = document.createElement("tr");
+    trDate.className = "date-row";
+    if (weekIndex > 0) trDate.classList.add("week-start-row");
+    
+    let tdWeekLabel = document.createElement("td");
+    tdWeekLabel.className = "day-header";
+    tdWeekLabel.style.width = "45px";
+    tdWeekLabel.innerText = `${weekIndex + 1}주`;
+    trDate.appendChild(tdWeekLabel);
+    
+    week.forEach((date, index) => {
+      let td = document.createElement("td");
+      const dateKey = `${currentMonth}-${date}`;
+      const isHoliday = !!holidays2026[dateKey];
+      
+      td.className = "day-header date-col-header";
+      if (isHoliday) td.classList.add("holiday-text");
+      
+      if (date) {
+        td.innerHTML = `${currentMonth}/${date} (${dayNames[index]})`;
+        if (isHoliday) {
+          td.innerHTML += `<span class="holiday-label">${holidays2026[dateKey]}</span>`;
+        }
+      }
+      trDate.appendChild(td);
+    });
+    tbody.appendChild(trDate);
+
+    const periods = ["1교시", "2교시", "3교시", "4교시"];
+    periods.forEach(time => {
+      let tr = document.createElement("tr");
+      tr.className = "schedule-row";
+      
+      let tdTime = document.createElement("td");
+      tdTime.className = "time-col";
+      tdTime.innerText = time;
+      tr.appendChild(tdTime);
+      
+      week.forEach(date => {
+        let td = document.createElement("td");
+        td.className = "schedule-cell";
+        
+        if (date) {
+          const dateKey = `${currentMonth}-${date}`;
+          const isHoliday = !!holidays2026[dateKey];
+          let contentHtml = scheduleData[currentMonth][`${date}-${time}`] || "";
+          
+          if (isHoliday) {
+            td.classList.add("holiday-bg"); 
+            td.innerHTML = `<div class="cell-content"></div>`; 
+          } else {
+            td.innerHTML = `<div class="cell-content" contenteditable="true" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event)" data-key="${date}-${time}">${contentHtml}</div>`;
+          }
+
+          if (!isHoliday) {
+            const contentDiv = td.querySelector('.cell-content');
+            contentDiv.addEventListener("input", function() {
+              scheduleData[currentMonth][`${date}-${time}`] = this.innerHTML;
+              saveData();
+            });
+          }
+        } else {
+          td.style.backgroundColor = "#ffffff";
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  });
+  
+  table.appendChild(tbody);
+}
+
+function saveData() {
+  syncStorageBox();
+  syncCurrentMonthCells();
+  localStorage.setItem("codingScheduleData2026", JSON.stringify(scheduleData));
+  localStorage.setItem("codingScheduleStorage", storageBlocksHTML);
+  localStorage.setItem("codingScheduleLog", document.getElementById("logArea").innerHTML);
+  localStorage.setItem("codingScheduleMemo2", document.getElementById('memoPad').value);
+  localStorage.setItem("codingScheduleColorIndex", selectedColorIndex.toString());
+  localStorage.setItem("codingScheduleCurrentMonth", currentMonth.toString());
+}
+
+function loadData() {
+  const savedSchedule = localStorage.getItem("codingScheduleData2026");
+  const savedStorage = localStorage.getItem("codingScheduleStorage");
+  const savedLog = localStorage.getItem("codingScheduleLog");
+  const savedMemo = localStorage.getItem("codingScheduleMemo2");
+  const savedColor = localStorage.getItem("codingScheduleColorIndex");
+  const savedMonth = localStorage.getItem("codingScheduleCurrentMonth");
+
+  if (savedSchedule) scheduleData = JSON.parse(savedSchedule);
+  if (savedStorage) {
+    storageBlocksHTML = savedStorage;
+    document.getElementById('storageBox').innerHTML = storageBlocksHTML;
+  }
+  if (savedLog) document.getElementById("logArea").innerHTML = savedLog;
+  if (savedMemo) document.getElementById('memoPad').value = savedMemo;
+  if (savedColor) selectedColorIndex = parseInt(savedColor);
+  if (savedMonth && months.includes(parseInt(savedMonth))) {
+    currentMonth = parseInt(savedMonth);
+  }
+}
+
+/* ☁️ 구글 스프레드시트에 데이터 저장 (백업) */
+async function saveToSheet() {
+  if (APPS_SCRIPT_URL === "YOUR_APPS_SCRIPT_WEB_APP_URL") {
+    await showAlert("먼저 Google Apps Script 웹 앱 URL을 코드에 설정해주세요.", "❌ 설정 오류");
+    return;
+  }
+
+  syncStorageBox();
+  syncCurrentMonthCells();
+  
+  const backupData = {
+    scheduleData: scheduleData,
+    storageBlocksHTML: storageBlocksHTML,
+    logAreaHTML: document.getElementById("logArea").innerHTML,
+    memo: document.getElementById('memoPad').value,
+    colorIndex: selectedColorIndex,
+    currentMonth: currentMonth
+  };
+
+  try {
+    const response = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors", // Google Apps Script 제약으로 인해 no-cors 사용
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(backupData)
+    });
+    await showAlert("구글 스프레드시트에 백업 데이터가 성공적으로 저장되었습니다!", "✅ 저장 완료");
+  } catch (err) {
+    console.error(err);
+    await showAlert("구글 스프레드시트 저장 중 오류가 발생했습니다.", "❌ 오류");
+  }
+}
+
+/* ☁️ 구글 스프레드시트에서 데이터 불러오기 */
+async function loadFromSheet() {
+  if (APPS_SCRIPT_URL === "YOUR_APPS_SCRIPT_WEB_APP_URL") {
+    await showAlert("먼저 Google Apps Script 웹 앱 URL을 코드에 설정해주세요.", "❌ 설정 오류");
+    return;
+  }
+
+  try {
+    const response = await fetch(APPS_SCRIPT_URL);
+    const imported = await response.json();
+    
+    if (imported.scheduleData) scheduleData = imported.scheduleData;
+    if (imported.storageBlocksHTML !== undefined) {
+      storageBlocksHTML = imported.storageBlocksHTML;
+      document.getElementById('storageBox').innerHTML = storageBlocksHTML;
+    }
+    if (imported.logAreaHTML !== undefined) {
+      document.getElementById("logArea").innerHTML = imported.logAreaHTML;
+    }
+    if (imported.memo !== undefined) {
+      document.getElementById('memoPad').value = imported.memo;
+    }
+    if (imported.colorIndex !== undefined) {
+      selectedColorIndex = imported.colorIndex;
+      renderColorPicker();
+    }
+    if (imported.currentMonth !== undefined && months.includes(imported.currentMonth)) {
+      currentMonth = imported.currentMonth;
+    }
+
+    saveData();
+    renderTabs();
+    renderCalendar();
+    await showAlert("구글 스프레드시트에서 데이터를 성공적으로 불러왔습니다!", "✅ 불러오기 완료");
+  } catch (err) {
+    console.error(err);
+    await showAlert("데이터를 불러오는 중 오류가 발생했습니다.", "❌ 오류");
+  }
+}
+
+/* 💾 공유용 파일 다운로드 (안전한 전체 소스 복사 방식) */
+function saveAsHtmlFile() {
+  syncStorageBox();
+  syncCurrentMonthCells();
+  
+  const memoText = document.getElementById('memoPad').value;
+  const logHtml = document.getElementById("logArea").innerHTML;
+
+  const parser = new DOMParser();
+  const clonedDoc = parser.parseFromString(document.documentElement.outerHTML, "text/html");
+
+  const memoEl = clonedDoc.getElementById('memoPad');
+  if (memoEl) memoEl.textContent = memoText;
+
+  const logEl = clonedDoc.getElementById('logArea');
+  if (logEl) logEl.innerHTML = logHtml;
+
+  const scripts = clonedDoc.getElementsByTagName('script');
+  for (const s of scripts) {
+    if (s.textContent.includes('let scheduleData = {};')) {
+      let code = s.textContent;
+      code = code.replace(
+        'let scheduleData = {};\nmonths.forEach(m => scheduleData[m] = {});',
+        `let scheduleData = ${JSON.stringify(scheduleData)};`
+      );
+      code = code.replace(
+        'let storageBlocksHTML = "";',
+        `let storageBlocksHTML = ${JSON.stringify(storageBlocksHTML)};`
+      );
+      code = code.replace(
+        'let selectedColorIndex = 0; \nlet pendingPlacementData = null;',
+        `let selectedColorIndex = ${selectedColorIndex}; \nlet pendingPlacementData = null;`
+      );
+      code = code.replace(
+        'let currentMonth = 3;',
+        `let currentMonth = ${currentMonth};`
+      );
+      s.textContent = code;
+    }
+  }
+
+  const fullHtml = clonedDoc.documentElement.outerHTML;
+
+  const blob = new Blob(["<!DOCTYPE html>\n" + fullHtml], { type: 'text/html;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  
+  const now = new Date();
+  const timeStr = `${now.getMonth()+1}월${now.getDate()}일_${now.getHours()}시${now.getMinutes()}분`;
+  link.download = `2026_창체코딩스케줄_공유용_${timeStr}.html`;
+  
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  
+  showAlert("공유용 파일이 성공적으로 다운로드되었습니다!", "✅ 완료");
+}
+
+/* 📊 2026년 전체 연간 스케줄 달력 형태 그대로 엑셀 내보내기 */
+function exportFullExcel() {
+  syncCurrentMonthCells();
+
+  let html = `
+  <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+  <head>
+    <meta charset="utf-8">
+    <style>
+      table { border-collapse: collapse; font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; margin-bottom: 40px; }
+      th, td { border: 1px solid #94a3b8; text-align: center; vertical-align: top; font-size: 11pt; height: 40px; }
+      .title-row { background-color: #1e293b; color: #ffffff; font-size: 16pt; font-weight: bold; padding: 15px; height: 50px; }
+      .day-header { background-color: #f1f5f9; font-weight: bold; height: 35px; width: 120px; }
+      .time-col { background-color: #f1f5f9; font-weight: bold; width: 80px; }
+      .holiday-text { color: #ef4444; font-size: 9pt; display: block; margin-top: 4px; }
+      .holiday-bg { background-color: #fef2f2; }
+      .empty-bg { background-color: #f8fafc; }
+      .block-item { margin-bottom: 5px; font-weight: bold; font-size: 10pt; color: #1e293b; }
+    </style>
+  </head>
+  <body>
+  `;
+
+  months.forEach(m => {
+    let weeks = generateWeeksForMonth(m);
+    
+    html += `<table>`;
+    html += `<tr><td colspan="6" class="title-row">2026년 ${m}월 스케줄</td></tr>`;
+
+    const dayNames = ["월", "화", "수", "목", "금"];
+
+    weeks.forEach((week, weekIndex) => {
+      html += `<tr>`;
+      html += `<td class="time-col">${weekIndex + 1}주</td>`;
+      week.forEach((date, index) => {
+        if (date) {
+          const dateKey = `${m}-${date}`;
+          const isHoliday = !!holidays2026[dateKey];
+          let holStr = isHoliday ? `<br><span class="holiday-text">${holidays2026[dateKey]}</span>` : '';
+          let fontCol = isHoliday ? `color: #ef4444;` : `color: #1e293b;`;
+          html += `<td class="day-header" style="${fontCol}">${m}/${date} (${dayNames[index]})${holStr}</td>`;
+        } else {
+          html += `<td class="day-header empty-bg"></td>`;
+        }
+      });
+      html += `</tr>`;
+
+      const periods = ["1교시", "2교시", "3교시", "4교시"];
+      periods.forEach(time => {
+        html += `<tr>`;
+        html += `<td class="time-col">${time}</td>`;
+        week.forEach(date => {
+          if (date) {
+            const dateKey = `${m}-${date}`;
+            const isHoliday = !!holidays2026[dateKey];
+            
+            if (isHoliday) {
+              html += `<td class="holiday-bg"></td>`;
+            } else {
+              let cellContent = scheduleData[m][`${date}-${time}`] || "";
+              let cleanText = "";
+              
+              if (cellContent) {
+                let tempDiv = document.createElement('div');
+                tempDiv.innerHTML = cellContent;
+                let blocks = tempDiv.querySelectorAll('.schedule-block');
+                if (blocks.length > 0) {
+                  blocks.forEach(b => {
+                    cleanText += `<div class="block-item">[ ${b.innerText} ]</div>`;
+                  });
+                } else {
+                  cleanText = `<div class="block-item">${tempDiv.innerText}</div>`;
+                }
+              }
+              html += `<td>${cleanText}</td>`;
+            }
+          } else {
+            html += `<td class="empty-bg"></td>`;
+          }
+        });
+        html += `</tr>`;
+      });
+    });
+    html += `</table><br><br>`;
+  });
+
+  html += `</body></html>`;
+
+  const blob = new Blob(["\uFEFF" + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.setAttribute("href", url);
+  link.setAttribute("download", "2026년_전체_코딩_스케줄_달력양식.xls");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+/* 📸 스크린샷 캡처 및 다운로드 함수 */
+function captureScreen() {
+  const targetElement = document.getElementById("captureArea");
+  
+  const btnGroup = targetElement.querySelector(".btn-group");
+  btnGroup.style.display = "none";
+
+  html2canvas(targetElement, { scale: 4, useCORS: true }).then(canvas => {
+    btnGroup.style.display = "flex";
+    
+    const link = document.createElement("a");
+    link.download = `2026년_${currentMonth}월_스케줄.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }).catch(err => {
+    btnGroup.style.display = "flex";
+    showAlert("스크린샷 저장 중 오류가 발생했습니다.", "❌ 오류");
+    console.error(err);
+  });
+}
+
+window.onload = () => {
+  loadData();
+  renderColorPicker(); 
+  renderTabs();
+  renderCalendar();
+};
+</script>
+</body>
+</html>
