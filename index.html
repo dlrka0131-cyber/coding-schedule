@@ -55,6 +55,7 @@
     z-index: 10;
     overflow-y: auto;
     color: #ffffff;
+    flex-shrink: 0;
   }
   
   .sidebar h2 { font-size: 16px; margin: 0 0 12px 0; color: #ffffff; font-weight: 700; }
@@ -163,7 +164,7 @@
     height: 100vh; box-sizing: border-box; overflow: hidden; background-color: var(--bg);
   }
   
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
   .header h1 { font-size: 20px; margin: 0; font-weight: 700; color: #1e293b; letter-spacing: -0.5px; }
   
   .btn-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -256,6 +257,7 @@
     width: 270px; background-color: #ffffff; border-left: 1px solid var(--border);
     padding: 16px; display: flex; flex-direction: column; box-shadow: -2px 0 10px rgba(0,0,0,0.02); z-index: 10;
     color: var(--text-main);
+    flex-shrink: 0;
   }
   .memo-sidebar h2 { font-size: 15px; margin: 0 0 8px 0; color: #334155; font-weight: 700; display: flex; align-items: center; gap: 5px; }
   
@@ -294,6 +296,35 @@
   .modal-btn-cancel:hover { background: #cbd5e1; }
   .modal-btn-confirm { background: #ef4444; color: white; }
   .modal-btn-confirm:hover { background: #dc2626; }
+
+  /* 📱 모바일 화면 대응 반응형 스타일 (태블릿 및 스마트폰) */
+  @media (max-width: 1024px) {
+    body {
+      flex-direction: column;
+      height: auto;
+      overflow: auto;
+    }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      box-shadow: none;
+      border-right: none;
+      border-bottom: 1px solid #334155;
+    }
+    .main-content {
+      height: auto;
+      min-height: 600px;
+      overflow: visible;
+    }
+    .memo-sidebar {
+      width: 100%;
+      height: auto;
+      box-shadow: none;
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+  }
 </style>
 </head>
 <body>
