@@ -297,63 +297,32 @@
   .modal-btn-confirm { background: #ef4444; color: white; }
   .modal-btn-confirm:hover { background: #dc2626; }
 
-/* 📱 모바일 화면 대응 반응형 스타일 (태블릿 및 스마트폰) */
+  /* 📱 모바일 화면 대응 반응형 스타일 (태블릿 및 스마트폰) */
   @media (max-width: 1024px) {
     body {
       flex-direction: column;
       height: auto;
       overflow: auto;
     }
-    
-    /* 1. 폰에서 왼쪽 스케줄 생성 영역 숨기기 */
-    .sidebar { display: none !important; }
-
-    /* 2. 메인 달력 영역 설정 */
+    .sidebar {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      box-shadow: none;
+      border-right: none;
+      border-bottom: 1px solid #334155;
+    }
     .main-content {
       height: auto;
       min-height: 600px;
-      overflow: hidden;
-      padding: 8px; 
+      overflow: visible;
     }
-    
-    .table-container {
-      overflow-x: auto;
-      display: block;
-      -webkit-overflow-scrolling: touch;
-    }
-    
-    table {
-      min-width: 750px; /* 표가 너무 찌그러지지 않게 방지 */
-    }
-    
-    .schedule-row { height: auto; }
-    
-    /* 💡 수정 핵심 1: 셀 너비를 100%로 강제 고정하여 끊김 현상 해결 */
-    .cell-content {
-      position: relative; 
-      min-height: 80px;
-      height: 100%;
-      width: 100%; 
-      box-sizing: border-box;
-    }
-
-    /* 💡 수정 핵심 2: 모바일에서 글씨가 잘리지 않고 줄바꿈 되도록 허용 */
-    .schedule-block {
-      white-space: normal !important;
-      word-break: keep-all;
-      overflow: visible !important;
-    }
-
-    /* 3. 메모장 설정 */
     .memo-sidebar {
-      display: flex !important;
       width: 100%;
       height: auto;
       box-shadow: none;
       border-left: none;
-      border-top: 3px dashed #cbd5e1;
-      margin-top: 15px;
-      padding-top: 15px;
+      border-top: 1px solid var(--border);
     }
   }
 </style>
