@@ -297,32 +297,57 @@
   .modal-btn-confirm { background: #ef4444; color: white; }
   .modal-btn-confirm:hover { background: #dc2626; }
 
-  /* 📱 모바일 화면 대응 반응형 스타일 (태블릿 및 스마트폰) */
+ /* 📱 모바일 화면 대응 반응형 스타일 (태블릿 및 스마트폰) */
   @media (max-width: 1024px) {
     body {
       flex-direction: column;
       height: auto;
       overflow: auto;
     }
+    
+    /* 💡 1. 폰에서 왼쪽 스케줄 생성 영역 숨기기 */
     .sidebar {
-      width: 100%;
-      height: auto;
-      max-height: none;
-      box-shadow: none;
-      border-right: none;
-      border-bottom: 1px solid #334155;
+      display: none !important;
     }
+
+    /* 💡 2. 메인 달력 영역 설정 (버튼과 달력) */
     .main-content {
       height: auto;
       min-height: 600px;
-      overflow: visible;
+      overflow: hidden;
+      padding: 10px;
     }
+    
+    .table-container {
+      overflow-x: auto;
+      display: block;
+      -webkit-overflow-scrolling: touch; /* 폰에서 부드러운 스크롤 */
+    }
+    
+    table {
+      min-width: 800px; /* 좌우 스크롤을 위해 표 너비 유지 */
+    }
+    
+    .schedule-row {
+      height: auto;
+    }
+    
+    .cell-content {
+      position: relative; /* 하얀 화면 버그 방지 */
+      min-height: 90px;
+      height: auto;
+    }
+
+    /* 💡 3. 메모장과 임시 보관함은 폰에서도 달력 아래에 보이게 설정 */
     .memo-sidebar {
+      display: flex !important;
       width: 100%;
       height: auto;
       box-shadow: none;
       border-left: none;
-      border-top: 1px solid var(--border);
+      border-top: 3px dashed #cbd5e1; /* 달력과 메모장 사이 구분선 */
+      margin-top: 20px;
+      padding-top: 20px;
     }
   }
 </style>
