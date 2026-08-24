@@ -304,18 +304,15 @@
       height: auto;
       overflow: auto;
     }
+    /* 스마트 누적 자동 배정 사이드바를 모바일에서만 완벽히 숨김 */
     .sidebar {
-      width: 100%;
-      height: auto;
-      max-height: none;
-      box-shadow: none;
-      border-right: none;
-      border-bottom: 1px solid #334155;
+      display: none !important; 
     }
     .main-content {
       height: auto;
       min-height: 600px;
       overflow: visible;
+      padding: 8px; /* 모바일에서 좌우 여백을 살짝 줄여 달력 공간 확보 */
     }
     .memo-sidebar {
       width: 100%;
@@ -1456,7 +1453,7 @@
     });
   };
 
-  // 모듈 스코프 함수들을 HTML 이벤트(onclick 등)에서 호출할 수 있도록 전역 등록
+  // 모바일에서 터치 스크롤 문제 등 방지 (드래그앤드롭 편의)
   window.checkDay = checkDay;
   window.dragStart = dragStart;
   window.dragOver = dragOver;
