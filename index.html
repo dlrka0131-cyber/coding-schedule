@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2026 창체 코딩 스케줄러</title>
+<title>2027 창체 코딩 스케줄러</title>
 <!-- 📸 html2canvas 라이브러리 추가 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
@@ -388,7 +388,7 @@
     <div style="display: flex; gap: 8px;">
       <div class="input-group" style="flex: 1.5;">
         <label>시작일</label>
-        <input type="date" id="autoStart" value="2026-03-02">
+        <input type="date" id="autoStart" value="2027-03-02">
       </div>
       <div class="input-group" style="flex: 1;">
         <label>시작 교시</label>
@@ -485,7 +485,7 @@
 
 <main class="main-content" id="captureArea">
   <div class="header">
-    <h1 id="calTitle">🗓️ 2026 창의적 체험활동 스케줄</h1>
+    <h1 id="calTitle">🗓️ 2027 창의적 체험활동 스케줄</h1>
     <div class="btn-group">
       <button class="json-btn" onclick="exportJsonFile()">저장하기</button>
       <button class="json-btn" onclick="triggerJsonImport()" style="background-color: #8b5cf6;">불러오기</button>
@@ -525,14 +525,15 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  const year = 2026;
+  const year = 2027;
   const months = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   let currentMonth = 3;
 
-  const holidays2026 = {
-    "5-1": "근로자의날", "5-4": "재량휴업일", "5-5": "어린이날", "5-25": "부처님오신날 대체", 
-    "6-3": "2026 지방선거", "8-17": "광복절 대체", "9-24": "추석 연휴", "9-25": "추석", 
-    "10-5": "개천절 대체", "10-9": "한글날", "12-25": "크리스마스"
+  // 2027년 공휴일 (3~12월 평일). 학교 재량휴업일은 학교 일정에 맞춰 추가하세요.
+  const holidays = {
+    "3-1": "삼일절", "5-5": "어린이날", "5-13": "부처님오신날",
+    "8-16": "광복절 대체", "9-14": "추석 연휴", "9-15": "추석", "9-16": "추석 연휴",
+    "10-4": "개천절 대체", "10-11": "한글날 대체", "12-27": "크리스마스 대체"
   };
 
   let scheduleData = {};
@@ -810,8 +811,8 @@
       const dateNum = loopDate.getDate();
       const dateKey = `${m}-${dateNum}`;
       
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && selectedDayPeriods[dayOfWeek].length > 0 && !holidays2026[dateKey]) {
-        if(months.includes(m)) {
+      if (dayOfWeek >= 1 && dayOfWeek <= 5 && selectedDayPeriods[dayOfWeek].length > 0 && !holidays[dateKey]) {
+        if(months.includes(m) && loopDate.getFullYear() === year) {
           let periodsList = selectedDayPeriods[dayOfWeek].map(p => parseInt(p.replace('교시','')));
           periodsList.sort((a,b) => a - b);
           
@@ -1079,7 +1080,7 @@
       tabsContainer.appendChild(btn);
     });
     const calTitle = document.getElementById("calTitle");
-    if(calTitle) calTitle.innerText = `🗓️ 2026년 ${currentMonth}월 스케줄`;
+    if(calTitle) calTitle.innerText = `🗓️ ${year}년 ${currentMonth}월 스케줄`;
   }
 
   function renderCalendar() {
@@ -1103,7 +1104,7 @@
       week.forEach((date, index) => {
         let td = document.createElement("td");
         const dateKey = `${currentMonth}-${date}`;
-        const isHoliday = !!holidays2026[dateKey];
+        const isHoliday = !!holidays[dateKey];
         
         td.className = "day-header date-col-header";
         if (isHoliday) td.classList.add("holiday-text");
@@ -1111,7 +1112,7 @@
         if (date) {
           td.innerHTML = `${currentMonth}/${date} (${dayNames[index]})`;
           if (isHoliday) {
-            td.innerHTML += `<span class="holiday-label">${holidays2026[dateKey]}</span>`;
+            td.innerHTML += `<span class="holiday-label">${holidays[dateKey]}</span>`;
           }
         }
         trDate.appendChild(td);
@@ -1134,7 +1135,7 @@
           
           if (date) {
             const dateKey = `${currentMonth}-${date}`;
-            const isHoliday = !!holidays2026[dateKey];
+            const isHoliday = !!holidays[dateKey];
             let contentHtml = scheduleData[currentMonth][`${date}-${time}`] || "";
             
             if (isHoliday) {
@@ -1179,16 +1180,16 @@
     };
 
     // 로컬 백업
-    localStorage.setItem("codingScheduleData2026", JSON.stringify(scheduleData));
-    localStorage.setItem("codingScheduleStorage", storageBlocksHTML);
-    if (document.getElementById("logArea")) localStorage.setItem("codingScheduleLog", document.getElementById("logArea").innerHTML);
-    if (document.getElementById('memoPad')) localStorage.setItem("codingScheduleMemo2", document.getElementById('memoPad').value);
-    localStorage.setItem("codingScheduleColorIndex", selectedColorIndex.toString());
-    localStorage.setItem("codingScheduleCurrentMonth", currentMonth.toString());
+    localStorage.setItem(`codingScheduleData${year}`, JSON.stringify(scheduleData));
+    localStorage.setItem(`codingScheduleStorage_${year}`, storageBlocksHTML);
+    if (document.getElementById("logArea")) localStorage.setItem(`codingScheduleLog_${year}`, document.getElementById("logArea").innerHTML);
+    if (document.getElementById('memoPad')) localStorage.setItem(`codingScheduleMemo2_${year}`, document.getElementById('memoPad').value);
+    localStorage.setItem(`codingScheduleColorIndex_${year}`, selectedColorIndex.toString());
+    localStorage.setItem(`codingScheduleCurrentMonth_${year}`, currentMonth.toString());
 
     // 파이어베이스 Firestore에 저장
     try {
-      await setDoc(doc(db, "schedules", "main"), backupData);
+      await setDoc(doc(db, "schedules", `main${year}`), backupData);
     } catch (e) {
       console.error("Firebase save error:", e);
     }
@@ -1197,7 +1198,7 @@
   // ☁️ 파이어베이스에서 데이터 불러오기 (실패 시 로컬 백업 사용)
   async function loadData() {
     try {
-      const docRef = doc(db, "schedules", "main");
+      const docRef = doc(db, "schedules", `main${year}`);
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
         const data = docSnap.data();
@@ -1228,12 +1229,12 @@
     }
 
     // 로컬 Fallback
-    const savedSchedule = localStorage.getItem("codingScheduleData2026");
-    const savedStorage = localStorage.getItem("codingScheduleStorage");
-    const savedLog = localStorage.getItem("codingScheduleLog");
-    const savedMemo = localStorage.getItem("codingScheduleMemo2");
-    const savedColor = localStorage.getItem("codingScheduleColorIndex");
-    const savedMonth = localStorage.getItem("codingScheduleCurrentMonth");
+    const savedSchedule = localStorage.getItem(`codingScheduleData${year}`);
+    const savedStorage = localStorage.getItem(`codingScheduleStorage_${year}`);
+    const savedLog = localStorage.getItem(`codingScheduleLog_${year}`);
+    const savedMemo = localStorage.getItem(`codingScheduleMemo2_${year}`);
+    const savedColor = localStorage.getItem(`codingScheduleColorIndex_${year}`);
+    const savedMonth = localStorage.getItem(`codingScheduleCurrentMonth_${year}`);
 
     if (savedSchedule) scheduleData = JSON.parse(savedSchedule);
     if (savedStorage) {
@@ -1384,7 +1385,7 @@
     
     const now = new Date();
     const timeStr = `${now.getMonth()+1}월${now.getDate()}일_${now.getHours()}시${now.getMinutes()}분`;
-    link.download = `2026_창체코딩스케줄_공유용_${timeStr}.html`;
+    link.download = `${year}_창체코딩스케줄_공유용_${timeStr}.html`;
     
     document.body.appendChild(link);
     link.click();
@@ -1393,7 +1394,7 @@
     showAlert("공유용 파일이 성공적으로 다운로드되었습니다!", "✅ 완료");
   };
 
-  /* 📊 2026년 전체 연간 스케줄 달력 형태 그대로 엑셀 내보내기 */
+  /* 📊 전체 연간 스케줄 달력 형태 그대로 엑셀 내보내기 */
   window.exportFullExcel = function() {
     syncCurrentMonthCells();
 
@@ -1420,7 +1421,7 @@
       let weeks = generateWeeksForMonth(m);
       
       html += `<table>`;
-      html += `<tr><td colspan="6" class="title-row">2026년 ${m}월 스케줄</td></tr>`;
+      html += `<tr><td colspan="6" class="title-row">${year}년 ${m}월 스케줄</td></tr>`;
 
       const dayNames = ["월", "화", "수", "목", "금"];
 
@@ -1430,8 +1431,8 @@
         week.forEach((date, index) => {
           if (date) {
             const dateKey = `${m}-${date}`;
-            const isHoliday = !!holidays2026[dateKey];
-            let holStr = isHoliday ? `<br><span class="holiday-text">${holidays2026[dateKey]}</span>` : '';
+            const isHoliday = !!holidays[dateKey];
+            let holStr = isHoliday ? `<br><span class="holiday-text">${holidays[dateKey]}</span>` : '';
             let fontCol = isHoliday ? `color: #ef4444;` : `color: #1e293b;`;
             html += `<td class="day-header" style="${fontCol}">${m}/${date} (${dayNames[index]})${holStr}</td>`;
           } else {
@@ -1447,7 +1448,7 @@
           week.forEach(date => {
             if (date) {
               const dateKey = `${m}-${date}`;
-              const isHoliday = !!holidays2026[dateKey];
+              const isHoliday = !!holidays[dateKey];
               
               if (isHoliday) {
                 html += `<td class="holiday-bg"></td>`;
@@ -1485,7 +1486,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", "2026년_전체_코딩_스케줄_달력양식.xls");
+    link.setAttribute("download", `${year}년_전체_코딩_스케줄_달력양식.xls`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1502,7 +1503,7 @@
       btnGroup.style.display = "flex";
       
       const link = document.createElement("a");
-      link.download = `2026년_${currentMonth}월_스케줄.png`;
+      link.download = `${year}년_${currentMonth}월_스케줄.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     }).catch(err => {
